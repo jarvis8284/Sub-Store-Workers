@@ -11,7 +11,7 @@
         "fetch:substore": "bash scripts/fetch-substore.sh && pnpm run install:backend",
         "install:backend": "cd sub-store/backend && pnpm install --no-frozen-lockfile --ignore-scripts",
         "deploy:workers:local": "pnpm run prepare:quickjs-wasm && npx wrangler deploy",
-        "deploy:workers:action": "bash -o pipefail -c 'pnpm run prepare:quickjs-wasm && npx wrangler deploy 2>&1 | sed -e \"/workers.dev/d\" -e \"/https:\\\\/\\\\//d\"'",
+        "deploy:workers:action": "bash -o pipefail -c 'pnpm run prepare:quickjs-wasm && npx wrangler deploy 2>&1 | sed -e \"/workers.dev/d\" -e \"/https:\\/\\//d\"'",
         "tail": "npx wrangler tail --format=pretty"
     },
     "devDependencies": {
@@ -31,6 +31,7 @@
         "@marsidev/react-turnstile": "^1.4.0",
         "buffer": "^6.0.3",
         "jose": "^6.1.3",
+        "js-base64": "^3.7.2",
         "mmdb-lib": "^3.0.1",
         "pg": "^8.20.0",
         "quickjs-emscripten": "^0.31.0",
