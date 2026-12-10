@@ -63,11 +63,11 @@ export function subStoreTransformPlugin() {
         const escaped = moduleName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\//g, '\\/');
         return contents
             .replace(
-                new RegExp(`eval\s*\(\s*['"\`]require\s*\(\s*['"\`]${escaped}['"\`]\s*\)['"\`]\s*,?\s*\)`, 'g'),
+                new RegExp(`eval\\s*\\(\\s*['"\`]require\\s*\\(\\s*['"\`]${escaped}['"\`]\\s*\\)['"\`]\\s*,?\\s*\\)`, 'g'),
                 replacement,
             )
             .replace(
-                new RegExp(`(?<!['"\`])\brequire\s*\(\s*['"\`]${escaped}['"\`]\s*\)`, 'g'),
+                new RegExp(`(?<!['"\`])\\brequire\\s*\\(\\s*['"\`]${escaped}['"\`]\\s*\\)`, 'g'),
                 replacement,
             );
     }
