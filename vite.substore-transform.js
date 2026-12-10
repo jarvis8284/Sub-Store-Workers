@@ -47,6 +47,10 @@ export function subStoreTransformPlugin() {
         'nanoid',
         '@maxmind/geoip2-node',
         'stream/promises',
+        'dgram',
+        'net',
+        'tls',
+        'node:worker_threads',
     ];
     const dangerousRequirePatterns = dangerousRequireNames.flatMap((name) => {
         const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\//g, '\\/');
@@ -57,10 +61,15 @@ export function subStoreTransformPlugin() {
     });
     function replaceEvalRequire(contents, moduleName, replacement) {
         const escaped = moduleName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\//g, '\\/');
-        return contents.replace(
-            new RegExp(`eval\\s*\\(\\s*['\"\`]require\\s*\\(\\s*['\"\`]${escaped}['\"\`]\\s*\\)['\"\`]\\s*,?\\s*\\)`, 'g'),
-            replacement,
-        );
+        return contents
+            .replace(
+                new RegExp(`eval\s*\(\s*['"\`]require\s*\(\s*['"\`]${escaped}['"\`]\s*\)['"\`]\s*,?\s*\)`, 'g'),
+                replacement,
+            )
+            .replace(
+                new RegExp(`(?<!['"\`])\brequire\s*\(\s*['"\`]${escaped}['"\`]\s*\)`, 'g'),
+                replacement,
+            );
     }
 
     function assertNoDangerousRequireResidue(contents, id, pluginContext) {
@@ -121,6 +130,10 @@ export default function getParser() {
             contents = replaceEvalRequire(contents, 'nanoid', '({ nanoid: (size = 21) => crypto.randomUUID().replace(/-/g, "").slice(0, size) })');
             contents = replaceEvalRequire(contents, '@maxmind/geoip2-node', '({ Reader: { openBuffer: () => ({ country: () => null, asn: () => null }) } })');
             contents = replaceEvalRequire(contents, 'stream/promises', 'globalThis.__stream_promises_shim__');
+            contents = replaceEvalRequire(contents, 'dgram', '({ createSocket: () => null })');
+            contents = replaceEvalRequire(contents, 'net', '({ createConnection: () => null, connect: () => null })');
+            contents = replaceEvalRequire(contents, 'tls', '({ connect: () => null })');
+            contents = replaceEvalRequire(contents, 'node:worker_threads', '({})');
 
             contents = contents.replace(/const\s+isNode\s*=\s*eval\s*\(\s*`typeof\s+process\s*!==\s*"undefined"`\s*\)/g, 'const isNode = false');
             contents = contents.replace(/const\s+isSurge\s*=\s*typeof\s+\$httpClient\s*!==\s*['"]undefined['"]\s*&&\s*!isLoon(?:\s*&&\s*!isEgern)?\s*;/g, 'const isSurge = true;');
